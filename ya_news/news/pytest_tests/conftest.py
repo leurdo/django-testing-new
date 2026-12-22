@@ -1,13 +1,12 @@
-from datetime import date, timedelta
-
 import pytest
+from datetime import date, timedelta
 from django.test import Client
 from django.urls import reverse
 from django.utils import timezone
+from django.conf import settings
 
 from news.models import Comment, News
-
-from .constants import COMMENT_MINUTES_AGO, COMMENTS_ANCHOR, NEWS_ON_PAGE
+from .constants import COMMENT_MINUTES_AGO, COMMENTS_ANCHOR
 
 
 @pytest.fixture
@@ -55,14 +54,12 @@ def comment(author, news):
 def news_set(db):
     today = date.today()
     return News.objects.bulk_create(
-        [
-            News(
-                title=f'Новость {index}',
-                text='Текст тестовой новости',
-                date=today - timedelta(days=index),
-            )
-            for index in range(NEWS_ON_PAGE + 1)
-        ]
+        News(
+            title=f'Новость {index}',
+            text='Текст тестовой новости',
+            date=today - timedelta(days=index),
+        )
+        for index in range(settings.NEWS_COUNT_ON_HOME_PAGE + 1)
     )
 
 
