@@ -14,13 +14,13 @@ def test_home_page_news_count(client, home_url):
     assert news.count() == settings.NEWS_COUNT_ON_HOME_PAGE
 
 
-def test_news_order(client, home_url, news_set):
-    """На главной странице новости идут от самых свежих к самым старым."""
+@pytest.mark.usefixtures('news_set')
+def test_news_order(client, home_url):
+    """Новости отсортированы от новых к старым."""
     response = client.get(home_url)
     dates = [item.date for item in response.context['object_list']]
-    expected_dates = sorted(dates, reverse=True)
 
-    assert dates == expected_dates[:settings.NEWS_COUNT_ON_HOME_PAGE]
+    assert dates == sorted(dates, reverse=True)
 
 
 def test_comments_order(client, detail_url, comments):

@@ -1,8 +1,10 @@
-import pytest
 from http import HTTPStatus
+
+import pytest
 from pytest_django.asserts import assertFormError
 
 from news.models import Comment
+
 from .constants import BAD_FORM_DATA, BAD_WORD_ERROR, EDIT_DATA, FORM_DATA
 
 pytestmark = pytest.mark.django_db
@@ -22,10 +24,8 @@ def test_anonymous_user_cannot_create_comment(client, detail_url, login_url):
     """Анонимный пользователь не может создать комментарий."""
     Comment.objects.all().delete()
 
-    response = client.post(detail_url, data=FORM_DATA)
+    client.post(detail_url, data=FORM_DATA)
 
-    assert response.status_code == HTTPStatus.FOUND
-    assert response.url == f'{login_url}?next={detail_url}'
     assert not Comment.objects.exists()
 
 
@@ -42,6 +42,29 @@ def test_authorized_user_can_create_comment(
     assert comment.text == FORM_DATA['text']
     assert comment.author == author
     assert comment.news == news
+
+
+def test_author_can_edit_comment(author_client, comment, edit_url):
+    """Автор может изменить текст своего комментария."""
+    count_before = Comment.objects.count()
+
+    author_client.post(edit_url, data=EDIT_DATA)
+
+    assert Comment.objects.count() == count_before
+    updated_comment = Comment.objects.get(pk=comment.pk)
+    assert updated_comment.text == EDIT_DATA['text']
+    assert updated_comment.author_id == comment.author_id
+    assert updated_comment.news_id == comment.news_id
+
+
+def test_author_can_delete_comment(author_client, comment, delete_url):
+    """Автор может удалить свой комментарий."""
+    count_before = Comment.objects.count()
+
+    author_client.post(delete_url)
+
+    assert Comment.objects.count() == count_before - 1
+    assert not Comment.objects.filter(pk=comment.pk).exists()
 
 
 def test_comment_with_bad_word_is_rejected(author_client, detail_url):

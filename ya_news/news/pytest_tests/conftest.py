@@ -1,11 +1,13 @@
-import pytest
 from datetime import date, timedelta
+
+import pytest
+from django.conf import settings
 from django.test import Client
 from django.urls import reverse
 from django.utils import timezone
-from django.conf import settings
 
 from news.models import Comment, News
+
 from .constants import COMMENT_MINUTES_AGO, COMMENTS_ANCHOR
 
 
