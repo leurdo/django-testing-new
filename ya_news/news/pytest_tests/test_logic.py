@@ -20,7 +20,7 @@ def _assert_comment_unchanged(comment, count_before):
     assert saved_comment.created == comment.created
 
 
-def test_anonymous_user_cannot_create_comment(client, detail_url, login_url):
+def test_anonymous_user_cannot_create_comment(client, detail_url):
     """Анонимный пользователь не может создать комментарий."""
     Comment.objects.all().delete()
 
